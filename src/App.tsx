@@ -14,14 +14,14 @@ function Header({ page }: { page: string }) {
       <a className={page === 'gaze' ? 'active' : ''} href={projects.gaze.href}>研究</a>
       <a href="/#about">关于</a>
     </nav>
-    <a className="mail" href="mailto:1sxiaohanw@gmail.com">写信给我 <ArrowUpRight size={16}/></a>
+    <a className="mail" href="#contact">联系我 <ArrowUpRight size={16}/></a>
   </header>
 }
 
 function Footer() {
   return <footer className="wrap">
     <a href="/">韩蓓蓓</a>
-    <div><a href="tel:19338142526">193-3814-2526</a><a href="mailto:1sxiaohanw@gmail.com">1sxiaohanw@gmail.com</a></div>
+    <div id="contact">vx：xiaohan_-w-</div>
     <a href="#top">回到顶部 <ArrowUp size={15}/></a>
   </footer>
 }

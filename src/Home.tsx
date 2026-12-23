@@ -127,10 +127,10 @@ export function Home() {
   return <main className="wrap home">
     <section className="intro">
       <div>
-        <div className="label">AI 产品经理实习生作品集</div>
+        <div className="label">求职岗位：AI 产品经理实习生</div>
         <h1>你好，我是<span>韩蓓蓓</span></h1>
         <strong>安徽大学 · 人工智能硕士在读 · 2028 届</strong>
-        <p>我从真实问题出发做工具、教学产品和研究方法：<b>知据</b>连接文献、证据与研究认识，辅助跟进新论文对已有判断的影响；<b>CodeMate</b>验收代码，生产者消费者模拟平台把进程同步变成课堂实验，<b>GAZE</b>提升多模态大模型的视觉 Token 选择效率。</p>
+        <p>我关注如何把抽象问题变成可检验、可操作的系统。我的工作横跨研究工具、教学实验与多模态模型。</p>
       </div>
       <WorkSketch/>
     </section>
