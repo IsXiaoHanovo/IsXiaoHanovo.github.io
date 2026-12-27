@@ -1,9 +1,11 @@
-﻿import { useEffect } from 'react'
+import { useEffect } from 'react'
 import { ArrowUp, ArrowUpRight } from 'lucide-react'
 import { order, projects } from './projects'
 import { Home } from './Home'
 import { CasePage } from './Cases'
 import { PrdPage } from './Prd'
+import { IdeaDetail } from './IdeaDetail'
+import { ideaById, demoPath } from './ideas'
 
 
 function Header({ page }: { page: string }) {
@@ -27,8 +29,18 @@ function Footer() {
 }
 
 export default function App({ page }: { page: string }) {
+  const idea = page.startsWith('idea-') ? ideaById(page.slice(5)) : undefined
+  useEffect(() => {
+    if (!idea) return
+    document.title = `${idea.name} · 项目介绍 | 韩蓓蓓作品集`
+    document.querySelector('meta[name="description"]')?.setAttribute('content', idea.positioning)
+  }, [idea])
   useEffect(() => {
     const jump = () => {
+      if (idea && location.hash === '#demo') {
+        location.replace(demoPath(idea.demo))
+        return
+      }
       if (page === 'producer-consumer' && location.hash === '#video') {
         location.replace(projects['producer-consumer'].secondary)
         return
@@ -38,10 +50,10 @@ export default function App({ page }: { page: string }) {
     if (location.hash) jump()
     window.addEventListener('hashchange', jump)
     return () => window.removeEventListener('hashchange', jump)
-  }, [page])
+  }, [page, idea])
   const id = order.find(key => key === page)
   return <><Header page={page}/>
-    {id ? <CasePage id={id}/> : page === 'zhiju-prd' || page === 'codemate-prd'
+    {idea ? <IdeaDetail ideaId={idea.id}/> : id ? <CasePage id={id}/> : page === 'zhiju-prd' || page === 'codemate-prd'
       ? <PrdPage id={page === 'zhiju-prd' ? 'zhiju' : 'codemate'}/> : <Home/>}
     <Footer/>
   </>

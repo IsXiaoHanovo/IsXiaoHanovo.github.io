@@ -86,7 +86,9 @@ export const order = Object.keys(projects) as Project[]
 export const number = (index: number) => String(index + 1).padStart(2, '0')
 
 export type Shot = { src: string; title: string; detail: string }
-const shot = (file: string, title: string, detail: string): Shot => ({ src: `/media/${file}.png`, title, detail })
+export const shot = (file: string, title: string, detail: string, format: 'png' | 'jpg' = 'png'): Shot => ({
+  src: `/media/${file}.${format}`, title, detail,
+})
 
 export const zhiju = [
   shot('zhiju/fa4153e0e397834eedb6f2dc00520c5b', '新文献影响分析', '对照新论文的原文证据，逐条审核已有研究认识的更新建议。'),

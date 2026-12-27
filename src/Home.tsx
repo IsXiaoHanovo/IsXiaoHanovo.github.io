@@ -1,5 +1,6 @@
 import { ArrowDownRight, ArrowUpRight, Award, BriefcaseBusiness, ChevronLeft, ChevronRight, GraduationCap } from 'lucide-react'
 import { Action } from './Common'
+import { IdeaGallery } from './IdeaGallery'
 import { codemate, lesson, number, order, projects, zhiju, type Project } from './projects'
 import { useState } from 'react'
 
@@ -143,6 +144,7 @@ export function Home() {
     <section id="work">
       <ProjectGroup title="精选 AI 产品" ids={productIds} />
       <ProjectGroup title="科研与其他实践" ids={otherIds} />
+      <IdeaGallery />
     </section>
     <About />
   </main>
