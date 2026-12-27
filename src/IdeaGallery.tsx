@@ -7,7 +7,7 @@ export function IdeaGallery() {
   return <section className="project-group ideas" id="ideas" aria-labelledby="ideas-title">
     <div className="ig-heading">
       <h2 id="ideas-title">灵光一闪<Zap size={23} fill="#ffdc56" aria-hidden /></h2>
-      <p>从日常观察出发的五个产品实验</p>
+      <p>五个产品原型，点开卡片看设计思路</p>
     </div>
     <ol className="ig-list">
       {ideas.map(({id, name, tagline, demo}, i) => {

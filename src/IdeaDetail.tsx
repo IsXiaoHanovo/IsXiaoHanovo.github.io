@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react'
-import { ArrowLeft, ArrowRight, MousePointerClick, Play } from 'lucide-react'
+import { ArrowDown, ArrowLeft, ArrowRight, MousePointerClick, Play } from 'lucide-react'
 import { ideas, ideaPath, demoPath, clock, type IdeaId } from './ideas'
 import { sectionTitles, stories } from './IdeaStories'
 import { IdeaArt } from './IdeaArt'
 
 export function IdeaDetail({ideaId}:{ideaId:IdeaId}) {
   const index = ideas.findIndex(item => item.id === ideaId)
-  const {name, category, scene, intro, status, demo} = ideas[index]
+  const {name, category, headline, intro, status, demo} = ideas[index]
   const prev = ideas[(index + ideas.length - 1) % ideas.length]
   const next = ideas[(index + 1) % ideas.length]
   const story = stories[ideaId]
@@ -36,17 +36,18 @@ export function IdeaDetail({ideaId}:{ideaId:IdeaId}) {
     </nav>
     <div className="id-hero">
       <div>
-        <div className="id-eyebrow"><span/>项目介绍 · {category}</div>
+        <div className="id-eyebrow"><span/>{category}</div>
         <h1>{name}</h1>
-        <h2>{scene}</h2>
+        <h2>{headline.split(/(?<=，)/).map(phrase => <span key={phrase}>{phrase}</span>)}</h2>
         <p>{intro}</p>
         <div className="id-demo">
           <a href={demoPath(demo)} target="_blank" rel="noreferrer">
             {demo.kind === 'video' ? <><Play size={14} fill="currentColor"/>看演示 {clock(demo.seconds)}</>
               : <><MousePointerClick size={17}/>体验原型</>}
           </a>
-          <small>{status}</small>
+          <a className="id-jump" href={'#part-' + (sectionTitles.indexOf('商业模式') + 1)}>商业模式 <ArrowDown size={15} aria-hidden/></a>
         </div>
+        <small>{status}</small>
       </div>
       <IdeaArt id={ideaId}/>
     </div>
