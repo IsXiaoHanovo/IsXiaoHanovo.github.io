@@ -129,7 +129,13 @@
 .id-stage>h3 { display:flex; align-items:baseline; gap:10px; text-wrap:balance; }
 .id-stage>h3::before { content:counter(stage, decimal-leading-zero); color:var(--accent); font-size:13px; font-variant-numeric:tabular-nums; }
 .id-stage>p { font-size:15px; }
+.id-scene { display:inline-flex; align-items:center; gap:5px; padding:10px 0; font-size:14px; font-weight:650; color:var(--accent); }
+.id-scene:focus-visible,.id-earlier summary:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
+.id-earlier { margin-top:28px; border-block:1px dashed var(--line); }
+.id-earlier summary { color:var(--accent); font-weight:650; line-height:1.7; padding:15px 0; cursor:pointer; }
+.id-earlier .id-walk { margin-top:22px; }
 .id-shots { margin:18px 0 22px; }
+.id-scene+.id-shots { margin-top:6px; }
 .id-stage .screens figcaption strong { display:block; margin-right:0; }
 .id-stage .preview:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
 .id-shots .screens { gap:20px; }
@@ -143,6 +149,15 @@
 .id-shots.phones .preview { padding:14px; background:var(--wash); }
 .id-shots.phones .preview img { width:auto; height:clamp(252px,28vw,370px); aspect-ratio:auto; margin:auto; object-fit:contain; }
 .id-shots.phones figcaption strong { display:block; margin:0; }
+@media(min-width:561px) {
+  .id-shots.phones .screens.pair:has(figure:nth-child(4)) { grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; }
+  .id-shots.phones .screens:has(figure:nth-child(4)) .preview { padding:8px; }
+  .id-shots.phones .screens:has(figure:nth-child(4)) img { width:100%; height:auto; }
+}
+@media(min-width:561px) and (max-width:760px), (min-width:941px) and (max-width:1040px) {
+  .id-shots.phones .screens.pair:has(figure:nth-child(4)) { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .id-shots.phones .screens:has(figure:nth-child(4)) img { max-height:365px; }
+}
 
 .id-options { background:#fffefb; border:1px solid var(--line); padding:20px 22px; border-radius:14px; }
 .id-story :is(.id-memories,.id-options) p { font-size:15px; line-height:1.8; margin-top:8px; }

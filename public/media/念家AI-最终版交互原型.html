@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f5f0e8"><title>念家 AI · 家庭陪伴与关怀</title>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f5f0e8"><title>念家 AI · 手机帮手与家庭关怀</title>
 <style>
 :root{--paper:#f6f2ec;--ink:#292521;--muted:#726c63;--accent:#bc4118;--green:#17664f;--line:#e3dcd1;--white:#fffdf9}
 *{box-sizing:border-box}body{margin:0;background:var(--paper);font-family:"Noto Sans SC","Microsoft YaHei",PingFang SC,"Noto Sans CJK SC",sans-serif;color:var(--ink);font-size:15px}
@@ -49,7 +49,7 @@ button,input{font:inherit}button{color:inherit;cursor:pointer;border:0;backgroun
 </style></head>
 <body>
 <div class="desktop">
-<aside class="side"><div class="brand"><div class="logo" aria-hidden="true">念</div><div><b>念家 AI</b><small>家庭陪伴与关怀</small></div></div><nav aria-label="体验场景" id="nav"></nav><div class="footer-side">高保真交互原型<br>演示数据 · 不采集真实信息</div></aside>
+<aside class="side"><div class="brand"><div class="logo" aria-hidden="true">念</div><div><b>念家 AI</b><small>手机帮手与家庭关怀</small></div></div><nav aria-label="体验场景" id="nav"></nav><div class="footer-side">高保真交互原型<br>演示数据 · 不采集真实信息</div></aside>
 <main class="stage"><header class="stage-head"><div><strong id="current">选择身份</strong><span class="role" id="role"></span></div><div class="tools"><button class="tool" id="back" aria-label="返回上一步">← <span class="text-label">返回</span></button><button class="tool" id="targets" aria-pressed="false">◉ <span class="text-label">提示</span></button><button class="tool" id="reset" aria-label="重新开始">↻ <span class="text-label">重置</span></button></div></header><select class="mobile-nav" id="mobile-nav" aria-label="跳转体验场景"></select><div class="device" id="device"><div class="screen" id="screen"></div></div></main>
 <aside class="right" aria-label="体验说明"><div class="eyebrow" id="module-title"></div><h1 id="scene-title"></h1><p id="description"></p><div class="rule"><div class="eyebrow">体验路径</div><div id="path"></div></div><div class="status" id="status"></div><p class="demo-note">场景内容与反馈为产品设计示例。AI 声音、对话、通话及系统悬浮均为模拟，页面不会录音、读取手机或发送真实消息。</p></aside>
 </div><div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
@@ -63,14 +63,16 @@ const modules=[
  {id:'home',label:'首页',sub:'选择长辈或家属',target:'start',ids:['start','elder'],icon:'HouseHeart',desc:'选择长辈或子女身份，从真实的家庭日常开始。',path:['选择身份','进入长辈首页或家属关怀报告']},
  {id:'companion',label:'悬浮亲情 AI',sub:'陪伴 · 连续聊天 · 音色',target:'video',ids:['video','over','chat','next','consent'],icon:'AudioLines',desc:'玩手机时，点击或拖动家属头像随时唤起 AI。模型记住上一轮内容，老人可以自然地继续聊。',path:['视频页面点击头像','展开语音陪伴','连续说话；切换到子女音色授权']},
  {id:'medicine',label:'生活与用药',sub:'提醒 · 完成确认',target:'dose',ids:['dose','unsure','saved','plan'],icon:'Pill',desc:'按家人依据医嘱设置的时间提醒。老人亲自确认，家属查看确认状态；不自动判断是否服药。',path:['到点语音提醒','我已服用 / 核对记录','同步家属日报']},
- {id:'phone',label:'手机操作与安全',sub:'新闻指导 · 短信解读',target:'news',ids:['news','guide','font','large','sms','help','result'],icon:'ScanLine',desc:'在第三方应用场景点开头像，经主动授权后，AI 提供截图解读和逐步指导。',path:['新闻中点头像，授权一次','调大字号','通过长辈首页进入短信识别']},
+ {id:'phone',label:'调大新闻字号',sub:'单次授权 · 操作提示',target:'news',ids:['news','guide','font','large'],icon:'ScanLine',desc:'不知道 Aa 是什么意思时，长辈可以在新闻页直接求助。这里用一张预设页面演示如何授权和退出。',path:['点悬浮头像或「字小，看不清？」','试试「不用了」，再回来授权一次','选「大字」，确认是否看得清']},
+ {id:'sms',label:'解读可疑短信',sub:'查看疑点 · 联系家人',target:'sms',ids:['sms','help','result'],icon:'MessageCircle',desc:'遇到一条催促填写验证码的短信，助手解释哪里可疑。是否联系小雨，由长辈自己决定。',path:['点短信旁的 AI 头像','看清本次要分享的截图，再点「帮我看看」','查看疑点，试着联系小雨本人']},
  {id:'report',label:'AI 关怀报告',sub:'摘要 · 待关注',target:'family',ids:['family'],icon:'ChartNoAxesCombined',desc:'子女查看老人主动授权的日常摘要、用药确认和待关注事项。报告不公开完整聊天记录。',path:['查看妈妈今日生活','处理已授权的事项','进入亲情声音或提醒设置']},
  {id:'agent',label:'家庭关怀 Agent',sub:'发现需求 · 处理回访',target:'ask',ids:['ask','arrange','voice','done'],icon:'HandHeart',desc:'从老人真实生活需求生成待办。只有确认共享后，家属才收到任务。完成维修后，由长辈本人回访确认。',path:['老人同意分享求助','家属安排维修','老人确认结果','家属收到完成回执']},
  {id:'space',label:'家庭亲情空间',sub:'真实留言 · 真人联系',target:'space',ids:['space','reply','call'],icon:'MessageCircle',desc:'家人本人的照片和语音，与合成声音明确区分。老人可以快捷回复，或者拨打真实家人电话。',path:['查看小雨的留言','回复自己的语音','联系真实家人']}
 ];
 const svgFor=name=>{let k=Object.keys(MODEL.icons).find(k=>k.startsWith(name+'#'));return k?MODEL.icons[k].replace(/stroke="#[^"]+"/,'stroke="currentColor"'):'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="9"/><path d="M8 12h8M12 8v8"/></svg>'};
 const initial=()=>({task:'none',dose:false,reply:false,voice:true,morning:'08:00',evening:'20:00',round:0,avatar:{},hidden:false,minutes:36,smsAuth:false,newsAuth:false,returnCall:'space'});
-let state=initial(),current=location.hash==='#agent'?'ask':'start',stack=[],hint=false,scale=1,toastTimer;
+const entry=modules.find(m=>m.id===location.hash.slice(1))?.target||'start';
+let state=initial(),current=entry,stack=[],hint=false,scale=1,toastTimer;
 const turns=[
  ['您上回说，老家的河边\n一到春天就特别美。','我小时候常去桥边摘野花。','后来还去过那座桥吗？\n您慢慢讲，我在听。'],
  ['您说小时候爱去桥边摘花，\n后来还去过吗？','小雨小时候，我也带她去过。','您带小雨去的也是那座桥呀！\n她还记得那儿吗？'],
@@ -92,7 +94,7 @@ function setText(r,t){r.t=t;let lines=t.split('\n').length;r.h=Math.max(r.h,r.lh
 function toast(t){let z=$('toast');z.textContent=t;z.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>z.hidden=true,2400)}
 function navigate(id,record=true){if(!by[id])return;if(current!==id&&record)stack.push(current);current=id;render()}
 function performBack(){if(stack.length){current=stack.pop();render()}else if(current!=='start'){current='start';render()}}
-function reset(){state=initial();stack=[];current='start';hint=false;render();toast('已重新开始演示')}
+function reset(){state=initial();stack=[];current=entry;hint=false;render();toast('已重新开始演示')}
 function openModule(m){if(m.target==='ask'&&state.task==='scheduled'){navigate('voice');return}if(m.target==='ask'&&state.task==='done'){navigate('done');return}if(m.target==='ask'&&state.task==='pending'){navigate('arrange');return}navigate(m.target)}
 function clickNode(o){const to=o.to,n=o.name,from=current;
  if(o.action==='plan'){showPlan();return}

@@ -25,20 +25,22 @@ const sketches = {
     <path d="M32 52h-8m10-8-7-4m118-5 6-8"/>
   </>,
   nianjia: <>
-    <path d="M103 17v15h12v8H91v-8h12" fill={paper}/>
-    <circle cx="103" cy="63" r="12" fill={gold}/>
-    <path d="M69 62q5-24 34-24t34 24Z" fill="#ff8959"/>
-    <path d="M82 50q3-4 10-6" stroke={paper} strokeWidth="4"/>
-    <path d="m76 70-8 6m64-6 7 5m-37 6v8m-17-12-4 7m39-7 4 7"/>
-    <g transform="rotate(-8 67 85)">
-      <path d="M48 67h35a12 12 0 0 1 12 12v15a12 12 0 0 1-12 12H64l-15 10v-10q-13-1-13-13V80q0-13 12-13Z" fill={paper}/>
-      <path d="M65 96C40 81 60 72 65 82c6-10 25-1 0 14Z" fill="#ff794f"/>
+    <g transform="rotate(-7 92 72)">
+      <rect x="58" y="17" width="68" height="109" rx="12" fill="#ffac83"/>
+      <rect x="63" y="22" width="58" height="99" rx="9" fill={paper}/>
+      <path d="M85 27h14m-14 89h14" strokeWidth="3"/>
+      <path d="M71 41h27m-27 8h17m-17 9h21M71 74h18m-18 8h27m-27 8h31m-31 8h23" strokeWidth="2.8" opacity=".58"/>
     </g>
-    <g transform="rotate(6 134 98)">
-      <path d="M120 84h27q11 0 11 11v8q0 10-10 10v9l-13-9h-15q-11 0-11-10v-8q0-11 11-11Z" fill="#ffad81"/>
-      <path d="m125 98 6 6 12-12" strokeWidth="3"/>
+    <path d="M122 72l27 31" strokeWidth="12"/>
+    <path d="M122 72l27 31" stroke="#ff8452" strokeWidth="7"/>
+    <circle cx="119" cy="56" r="29" fill={gold}/>
+    <circle cx="119" cy="56" r="24" fill={paper}/>
+    <path d="m102 65 8-21 8 21m-13-7h10m8-5q11-5 11 3v9m0-7q-13-1-11 5 2 5 11-1" strokeWidth="3.3"/>
+    <g transform="rotate(-9 54 91)">
+      <path d="M41 74h23q10 0 10 10v12q0 9-10 9h-4l-12 9v-9h-7q-10 0-10-9V84q0-10 10-10Z" fill="#ff8959"/>
+      <path d="M52 98C32 85 47 77 52 86c6-9 20-1 0 12Z" fill={paper}/>
     </g>
-    <path d="M52 41h10m-5-5v10m86-7 6-6m-1 14h9" />
+    <path d="M33 49h10m-5-5v10m110-21 6-6m-1 15h9m-1 38h8m-4-4v8"/>
   </>,
   salesgym: <>
     <path d="M53 31h72q12 0 12 12v35q0 12-12 12H84l-22 15V90h-9q-12 0-12-12V43q0-12 12-12Z" fill={paper}/>

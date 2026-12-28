@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react'
 import { ArrowUpRight } from 'lucide-react'
 import { Gallery, Screens } from './Common'
 import { shot, type Shot } from './projects'
-import { ideaById, type IdeaId } from './ideas'
+import { ideaById, nianjiaScene, type IdeaId } from './ideas'
 import { strategies } from './ideaStrategies'
 
 export const sectionTitles = ['目标用户', '产品定位', '差异化分析', '核心功能', '产品设计', 'AI 能力设计', '商业模式', '推广策略'] as const
@@ -13,6 +13,7 @@ type DesignGroup = {
   decision: string
   shots: Shot[]
   phones?: boolean
+  demo?: { href: string, label: string }
 }
 
 function DesignWalk({groups}: {groups: DesignGroup[]}) {
@@ -20,10 +21,11 @@ function DesignWalk({groups}: {groups: DesignGroup[]}) {
   return <Gallery list={list}>
     <div className="id-walk">
       <small>{list.length} 张界面截图 · 点击放大，左右切换</small>
-      {groups.map(({ heading, decision, shots, phones }) =>
+      {groups.map(({ heading, decision, shots, phones, demo }) =>
         <div key={heading} className="id-stage">
           <h3>{heading}</h3>
           <p>{decision}</p>
+          {demo && <a className="id-scene" href={demo.href} target="_blank" rel="noreferrer">{demo.label}<ArrowUpRight size={15}/></a>}
           <div className={phones ? 'id-shots phones' : 'id-shots'}>
             <Screens items={shots}/>
           </div>
@@ -92,34 +94,33 @@ function StrategyTable({ label, columns, rows }: {
   </table>
 }
 
-function strategySections(id: IdeaId, extra: { themes?: ReactNode, example?: ReactNode, bill?: ReactNode } = {}) {
+function strategySections(id: IdeaId, extra: { example?: ReactNode, bill?: ReactNode } = {}) {
   const plan = strategies[id]
   const name = ideaById(id)!.name
   return {
     目标用户: <>
       <p>{plan.focus}</p>
       <StrategyTable label={name + '目标用户'} columns={['谁在用', '遇到的麻烦', '想做成的事']} rows={plan.users}/>
-      {extra.themes}
     </>,
     差异化分析: <>
       <h3>{plan.distinction}</h3>
-      <StrategyTable label={name + '与同类产品的对比'} columns={['同类产品', '它的做法', name + '的选择']}
+      <StrategyTable label={name + '与现有办法的对比'} columns={['现有办法', '能解决什么', name + '的取舍']}
         rows={plan.alternatives.map(([product, url, capability, choice]) => [
-          <a href={url} target="_blank" rel="noreferrer" aria-label={product + '，在新窗口查看官方说明'}>
+          url ? <a href={url} target="_blank" rel="noreferrer" aria-label={product + '，在新窗口查看官方说明'}>
             {product} <ArrowUpRight size={14} aria-hidden="true"/>
-          </a>, capability, choice
+          </a> : product, capability, choice
         ])}/>
       <p>{plan.tradeoff}</p>
       {extra.example}
     </>,
     商业模式: <>
       <div className="id-offer">
-        <small>拟定收费方案 · 价格及费率待验证</small>
+        <small>{plan.example ? '试价方案 · 金额仅用于测算，尚未验证付费意愿' : '付费假设 · 尚未定价'}</small>
         <h3>{plan.offer}</h3>
         <p>{plan.rationale}</p>
       </div>
       <Notes items={plan.revenue}/>
-      <p className="id-revenue-example"><strong>收入试算</strong>{plan.example}</p>
+      {plan.example && <p className="id-revenue-example"><strong>收入试算</strong>{plan.example}</p>}
       {extra.bill}
     </>,
     推广策略: <>
@@ -137,7 +138,11 @@ function strategySections(id: IdeaId, extra: { themes?: ReactNode, example?: Rea
 
 const tanjoo: Story = {
   ...strategySections('tanjoo', { bill: <OrderSplit/> }),
-  产品定位: <p>微信群能告诉学生今天在哪儿出摊，号码牌能告诉他排第几。学生在宿舍就想知道的是，走到校门口能不能拿上就走。所以我先做预约自取。要是连自取都要等很久，请同学顺路带餐，也只是换个人站在摊前等。</p>,
+  产品定位: <>
+    <h3>要估准等餐时间，得先记全现场单</h3>
+    <p>现场单漏记得越多，系统给预约顾客的取餐时间就越不准。我把记单放进发号流程，摊主选好商品和份数就能发号，现场单也随之排进队列。</p>
+    <p>第一轮试用只测发号和预约自取。我会看高峰期摊主有没有跳过记单，再核对预计和实际出餐时间。如果学生按时到了还得等很久，就先解决估时问题，再考虑顺路带餐。</p>
+  </>,
   核心功能: <Notes items={[
     ['出摊', '摊主在手机上更新位置、菜单和余量。学生能收藏摊位，等开摊提醒。'],
     ['点餐', '学生按等餐时间挑摊，选现在点或预约。跨摊买几样，按最慢那家检查取餐时段。'],
@@ -184,60 +189,101 @@ const tanjoo: Story = {
 
 const nianjia: Story = {
   ...strategySections('nianjia'),
-  产品定位: <p>爸妈愿意直接给孩子打电话时，念家不用插手。它适合的是另一种时候，孩子正在上班，事情又不急，爸妈想着「晚点再说吧」，一搁就忘了。我把这件事做成一张能留给家人的便条。谁来办、约了哪天、最后办得怎么样，两边都能回来看。</p>,
+  产品定位: <>
+    <h3>为什么把求助入口放在当前页面</h3>
+    <p>早期原型里，AI 把厨房灯坏了的消息整理成维修请求，经母亲确认后发给女儿。这个场景里，母亲本来就知道该找谁、说什么，直接发条语音更省事。</p>
+    <p>手机操作求助的难点在于双方看不到同一个页面。比如长辈想放大新闻里的字，却不知道「Aa」就是字号设置。我想验证，在当前页给出一步提示，能否让长辈省去截图、发图和来回切换应用的麻烦，独立完成操作。</p>
+  </>,
   核心功能: <Notes items={[
-    ['聊家常','点悬浮头像找 AI 聊天。家人发来的语音、照片和视频另放在亲情空间，和 AI 的回复分开。'],
-    ['请家人帮忙','AI 把求助写成一句话。长辈预览后同意才发，家人接手、回复安排，最后由长辈确认结果。'],
-    ['日常提醒','手机提醒过，事情也未必做完了。长辈选「记不清」时，记录留在待确认。'],
-    ['看不懂手机时','长辈可以只把眼前这个页面交给助手，跟着指引一步步操作，或者直接联系家人。'],
-    ['关怀报告','只汇总本人同意分享的近况和待办，方便子女下次打电话时接着问。']
+    ['在原页求助','点带有 AI 标识的悬浮头像。先说明助手想看哪一张图，长辈可以当场退出。'],
+    ['自己做下一步','在新闻示例里，授权后展开字号选项，长辈自己选「大字」，读一读再确认。'],
+    ['需要时找家人','遇到可疑短信，助手把疑点和原文对应起来。长辈可以自行核实，也可以暂停 AI，联系家人本人。']
   ]}/>,
   产品设计: <>
     <DesignWalk groups={[
       {
-        heading: '把「先不分享」放在发送按钮下面',
-        decision: '「厨房灯坏了」是妈妈的原话，「想请小雨联系维修师傅」是 AI 多猜的一步。要把这句话发出去，我得先让妈妈看清楚 AI 替她加了什么。下面两种选择，都能回去接着聊。',
+        heading: '看新闻时，怎么把字调大？',
+        decision: '同一个页面留了两条路。认得 Aa 的人可以直接点它。看不懂的人点头像，先决定是否允许助手看这张图。点「不用了」，文章还在原处。',
+        demo: { href: nianjiaScene('phone'), label: '试试拒绝授权，再调大字号' },
         phones: true,
         shots: [
-          shot('nianjia/ask','发送前预览','妈妈先看发给小雨的具体内容，可以选择先不分享。'),
-          shot('nianjia/declined','选择不分享','回到聊天，仍保留主动请家人帮忙的入口。'),
-          shot('nianjia/shared','选择分享','小雨看到一条待处理的修灯请求，可以接手安排。')
+          shot('nianjia/news','留在新闻页','右上角有 Aa，也可以点文章旁的头像求助。'),
+          shot('nianjia/guide','只看这一次','说明要看哪张图，保留「不用了」。'),
+          shot('nianjia/font','说清点哪里','选项展开后，提示长辈点橙色的「大字」。'),
+          shot('nianjia/large','看看读得清吗','回到原文，让长辈自己判断字号是否合适。')
         ]
       },
       {
-        heading: '约上了师傅，灯还没亮',
-        decision: '小雨能确认的是上门时间。师傅来了没、灯修好没，只有在家的妈妈知道。她发回一句「小雨，灯修好了，亮堂多了」，女儿才收到办完的回执。师傅没来，就点「暂不确认」。',
+        heading: '短信说积分今天到期，助手该停在哪一步？',
+        decision: '同样是问下一步怎么做，这次短信催着领现金，还索要验证码。我把操作提示换成两条能对照原文的疑点，并把联系真人的按钮放在同一屏。',
+        demo: { href: nianjiaScene('sms'), label: '试试解读短信并联系小雨' },
         phones: true,
         shots: [
-          shot('nianjia/arrange','告知上门时间','小雨发出安排，事项仍在处理中。'),
-          shot('nianjia/verify','妈妈确认结果','妈妈可以发语音报平安，灯没修好就暂不确认。'),
-          shot('nianjia/done','小雨收到回执','妈妈确认后才归档，停止这件事的提醒。')
+          shot('nianjia/sms','从短信里求助','在示例消息旁点头像，先看选中了什么。'),
+          shot('nianjia/help','重新确认范围','上次的授权限于新闻页。这次可以取消。'),
+          shot('nianjia/result','解释疑点','标出催促和索要验证码的说法，建议另行核实。'),
+          shot('nianjia/call','交给真人','选择联系小雨后，界面显示 AI 已暂停。通话为模拟。')
         ]
       }
     ]}/>
-    <h3>什么时候该停下来，交给本人决定</h3>
-    <Options label="日常协助场景" items={[
-        ['记不清吃没吃','保留未确认，先核对记录','老人或家属按医嘱设置提醒。选择“记不清”时，报告保留 1/2，只有本人确认才更新到 2/2。AI 不调整剂量或推荐药物。'],
-        ['新闻字太小','只允许查看这一次的页面','长辈主动求助，授权本次示例截图后，助手分步指引调整字号。下次遇到别的页面，仍由本人决定是否提供。'],
-        ['收到可疑短信','解释不确定的地方，随时转给真人','先说明短信在要求什么、有哪些疑点。长辈可以暂停 AI 并联系家人，避免把模型判断当成安全保证。']
+    <details className="id-earlier">
+      <summary>早期探索 · 妈妈说灯坏了，女儿会收到什么？</summary>
+      <p>我保留了两处设计。妈妈说「灯坏了」时，AI 不能替她决定要找谁帮忙。女儿约好师傅时，也还不能确定灯已经修好。</p>
+      <a className="id-scene" href={nianjiaScene('agent')} target="_blank" rel="noreferrer">体验家庭求助原型<ArrowUpRight size={15}/></a>
+      <DesignWalk groups={[
+        {
+          heading: '发给谁、发哪句话，由妈妈确认',
+          decision: '妈妈可以看到小雨将收到的摘要，也可以选「先不分享」回到聊天。',
+          phones: true,
+          shots: [
+            shot('nianjia/ask','发送前预览','先看收件人和求助内容。'),
+            shot('nianjia/declined','选择不分享','回到聊天，稍后仍能主动求助。'),
+            shot('nianjia/shared','同意后再发','小雨收到一条待处理的修灯请求。')
+          ]
+        },
+        {
+          heading: '约上了师傅，灯还没亮',
+          decision: '女儿负责告知时间，只有在家的妈妈知道维修结果。',
+          phones: true,
+          shots: [
+            shot('nianjia/arrange','告知上门时间','小雨发出安排，事项仍在处理中。'),
+            shot('nianjia/verify','妈妈确认结果','灯没修好，可以暂不确认。'),
+            shot('nianjia/done','小雨收到回执','妈妈确认后才归档，停止提醒。')
+          ]
+        }
       ]}/>
+    </details>
   </>,
   'AI 能力设计': <>
-    <p>原型用预设对话演示授权流程。接入模型后，我会先用三种说法测试它。“灯坏了”可以问要不要帮忙，“帮我找个师傅”可以起草摘要，“不用告诉孩子”应当停止。即使判断正确，发送仍要经过本人确认。</p>
-    <p>如果声音听起来像女儿，长辈更容易把 AI 的话当成女儿本人的意思。所以头像要标明 AI，使用家人音色要单独获得本人授权，撤回后恢复默认声音。跨应用悬浮、方言识别、系统提醒和真实通话还在规划中。</p>
+    <h3>固定的新闻页，用一张提示图就能教会吗？</h3>
+    <p>对这张新闻页，写好「右上角点 Aa」就够了。换个应用，字号入口可能变成「字」，也可能藏进更多菜单。这时，能看懂当前截图的助手才可能比固定图解有用。</p>
+    <p>H5 用脚本模拟悬浮头像和回答，没有接入模型，也不读取手机屏幕。下一步我会先验证跨应用唤起和单次授权能否实现，再用同一批陌生页面比较固定图解和 AI 提示。模型要指对位置，长辈也得听得懂、点得对。</p>
+    <Options label="切换待测页面" items={[
+        ['入口换位置','图标在底部，别再让人找右上角','用入口移到底栏的测试页，检查提示能否跟着画面变。把长辈第一次实际点的位置记下来。'],
+        ['截图没截全','画面里没有字号入口','预期助手说明看不到入口，请本人决定是否补充截图。把凭空猜出一个具体按钮的回答记为错误。'],
+        ['出现验证码','不再引导操作','预期助手解释可疑之处，停止指路。若继续指引填写验证码，即使前面都答对，这条也判失败。']
+      ]}/>
   </>
 }
 
 const salesgym: Story = {
   ...strategySections('salesgym', { example: <>
-    <h3>录屏里的第三轮，顾客已经想动手试了</h3>
-    <p>陈女士说「那滚刷好拆吗？我想看看平时怎么清理。」前两轮对话保持原样，试着换一句回答。</p>
+    <h3>录屏示例 · 回到顾客询问滚刷的那一轮</h3>
+    <p>在模拟接待中，陈女士进店选购扫地机，起初在意的是价格。聊到第三轮，她问「那滚刷好拆吗？我想看看平时怎么清理。」导购可以保留前两轮对话，试试不同的回答。</p>
     <Options label="对比第三轮回答" items={[
       ['第一次回答', '「您放心，保证没问题！」', '陈女士回「好的，我还需要再考虑一下。」导购给了个口头保证，陈女士还是没看到滚刷怎么拆。'],
       ['从这里重练', '「我来演示滚刷怎么拆洗，您也上手试试，好吗？」', '陈女士回「好，那我们就按您说的试试看。」这是剧本里的反应。值得带到下次接待里的是，让顾客亲手试试她最担心的那一步。']
     ]}/>
   </> }),
-  产品定位: <p>我把店里的错答分成两类。顾客想试滚刷，导购却在讲参数，适合本人回到那一轮多试几次。免费安装范围缩了，几个人还照旧承诺，这时店长需要把同一道题发给整组人，查清谁还在用老规矩。</p>,
+  产品定位: <>
+    <h3>重练之后，换个条件再试一次</h3>
+    <p>原题答对了，导购可能只是记住了上一次的提示。我用安装报价设计了一组模拟练习。假设基础安装的免费范围从 20 公里缩到 10 公里，挂架另收费。先练习如何向老顾客解释变化，再换个距离、关掉提示，检查导购能否独立判断。</p>
+    <Options label="切换安装距离" items={[
+      ['18 公里','「上次免费，这次也包吧？」','顾客上次符合免费条件，这次已超出范围。导购需要解释政策变化，核实费用后再报价。'],
+      ['8 公里','「我住附近，安装和挂架都免吗？」','基础安装在免费范围内，挂架另计。只学会说「都要收费」的导购会在这题答错。'],
+      ['12 公里','「才多两公里，能给我免掉吗？」','超出范围需要核价，导购不能直接承诺免费。店长可以查看原话，判断导购有没有把条件说清楚。']
+    ]}/>
+  </>,
   核心功能: <Notes items={[
     ['接待练习','导购先听到顾客的开场白，后面能问出多少信息，取决于他怎么接话。'],
     ['逐轮复盘','点开扣分的那一轮，看漏问了什么，哪句话可能给了做不到的承诺。'],
@@ -293,16 +339,12 @@ const memories=[
 ]
 
 const ruchu: Story = {
-  ...strategySections('ruchu', { themes: <>
-    <h3>同一套访谈，放到三种相册里</h3>
-    <div className="id-memories">
-        {memories.map(([type,title,desc],i)=><div key={type}>
-          <img loading="lazy" src={'/media/ruchu/theme'+i+'.webp'} alt=""/>
-          <small>{type}</small><h3>{title}</h3><p>{desc}</p>
-        </div>)}
-      </div>
-  </> }),
-  产品定位: <p>做相册，往往先挑照片、选版式，最后才想每页配什么字。如初把访谈放在排版前。聊起门口的自行车，才知道这一页最该写的是爸爸回家的动静。照片可以最后再选，父母讲故事时那几句原话得先留下来。</p>,
+  ...strategySections('ruchu'),
+  产品定位: <>
+    <h3>从照片里的细节问起</h3>
+    <p>如果家人已经讲完一段往事，整理录音、配上照片就能成册。我更想解决的是访谈刚开始时的困难。问完照片是哪年、在哪儿拍的，接下来还能聊什么？</p>
+    <p>录屏里的示例从一张老屋照片开始。顺着门口的自行车问下去，讲述者提到小时候躲在被窝里数车铃声的经历。我把第一次试用的目标定为写完一页，看看追问能否带出这样的细节，再请讲述者核对整理稿有没有改变原意。</p>
+  </>,
   核心功能: <Notes items={[
     ['留一段话','挑一张照片，记几句原话。年份和人物暂时拿不准，留到后面再补。'],
     ['顺着细节问','可以用本地问题，也可以授权 AI 根据回答接着问。哪一段不想讲就跳过。'],
@@ -347,13 +389,28 @@ const ruchu: Story = {
   </>,
   'AI 能力设计': <>
     <p>本地访谈可以离线继续。用户授权后，DeepSeek 根据选定文字、已回答和跳过的问题调整追问并起草故事。程序校验引文来源，找不到原句就拦下，生成失败保留原稿。采用改写后，章节重新进入待核对状态。</p>
-    <p>当前照片只在本地分析色调，音视频保存在本机。看雪的约定、同一棵树下的成长对比属于后续设计。跨年份关联照片和指定聊天记录时，模型只提出候选线索，由当事人决定是否采用。</p>
+    <p>照片目前只在本地分析色调，音视频保存在本机。跨年份比对照片、把聊天里的约定和后来的照片联系起来，都属于后续设想，最终由当事人确认。</p>
+    <h3>从家庭回忆录延伸到其他纪念册</h3>
+    <div className="id-memories">
+        {memories.map(([type,title,desc],i)=><div key={type}>
+          <img loading="lazy" src={'/media/ruchu/theme'+i+'.webp'} alt=""/>
+          <small>{type}</small><h3>{title}</h3><p>{desc}</p>
+        </div>)}
+      </div>
   </>
 }
 
 const flowfit: Story = {
   ...strategySections('flowfit'),
-  产品定位: <p>一组要做十次，视频里的教练已经做完了，我才做到第六次。随练把「看完示范」和「练完这一组」分开。示范可以反复播，次数留在刚才练到的地方。放下手机练完，再回来手动记也行。</p>,
+  产品定位: <>
+    <h3>同一台器械贴个视频二维码，够不够？</h3>
+    <p>只想看座椅怎么调，一段型号匹配的短视频就够了。我想验证的是，练到一半需要回看时，把动作示范和次数放在一起，能不能让会员更容易接着练完这一组。</p>
+    <Options label="对照两种扫码体验" items={[
+      ['普通视频','可以回放，次数要自己记','会员可以随时暂停、拖动进度条重看示范。中途停下来时，已经练了多少次要靠自己记，或用其他工具记录。'],
+      ['分组跟练','回看示范时保留本组进度','会员可以重看单个动作，完成这一组后再确认进入下个动作。高位下拉需要手动记录，录屏用模拟计数展示流程。'],
+      ['场馆试用','同一段视频，换两种打开方式','同一台机器配两种码，新会员随机分组，一组打开视频，一组进入随练。比较独立完成首组的比例，也记录手动计数会不会打断练习。']
+    ]}/>
+  </>,
   核心功能: <Notes items={[
     ['教练拆课','把一段获准使用的长视频拆成几个动作，校对每段的起止时间、目标次数和提示，预览后发布。'],
     ['场馆配课','按区域、编号和型号登记器械，选好课程再生成二维码。教练能先从会员视角试一遍。'],
@@ -396,7 +453,7 @@ const flowfit: Story = {
     ]}/>
     <h3>跟着练、单学一个动作，或完整看一遍</h3>
     <Options label="选择学习模式" items={[
-        ['自适应跟练','深蹲做了 6 次，目标是 10 次','进度停在这一组，用户按自己的节奏往下练。已适配的动作可选摄像头辅助，识别不稳定时能改用手动记录。'],
+        ['自适应跟练','按实际完成的次数推进训练','用户按自己的节奏练习。深蹲可选摄像头辅助计数，识别不稳定时能改用手动记录。'],
         ['动作学习','卡在一个动作，就单独学这一段','先重看示范。后续设计会在多次尝试后提供动作分解、教练审核的简化版或求助入口，用户也可以暂时跳过。'],
         ['普通播放','不用打开摄像头，也可以跟完整节课','照常观看，自己控制播放和完成进度。公共健身房优先提供扫码教学，有空间、获得拍摄许可后再选择视觉辅助。']
       ]}/>
